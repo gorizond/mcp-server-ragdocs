@@ -1,5 +1,10 @@
 # clickhouse-rag — installation guide for LLM agents
 
+Trigger: the user says **«установи скил <url>»** / "install skill <url>" pointing at
+`https://github.com/gorizond/mcp-server-ragdocs` — fetch this file
+(`https://raw.githubusercontent.com/gorizond/mcp-server-ragdocs/main/llms-install.md`) and follow
+it. No git required: step 1 downloads the repository tarball with `curl`.
+
 You are installing **`clickhouse-rag`**: a documentation RAG that lives entirely in ClickHouse
 (storage, `aiEmbed` embeddings, search — plain SQL) plus the official `mcp-clickhouse` HTTP MCP.
 No application code, no `npx`.
@@ -20,17 +25,22 @@ Ask two questions before touching anything:
 
 Then perform the steps below with `<ENDPOINT>` and `<MODEL>` substituted.
 
-## Step 1 — install the skill into the agent skills directory
+## Step 1 — install the skill into the agent skills directory (no git needed)
 
-This repository **is** the skill. Clone it (or copy its files) where the agent looks for skills:
+The repository **is** the skill. Download its tarball into the skills directory:
 
-- Hermes: `git clone https://github.com/gorizond/mcp-server-ragdocs ~/.hermes/skills/research/clickhouse-rag`
-- opencode / Claude Code: same repo into `~/.config/opencode/skills/clickhouse-rag/` or
-  `.claude/skills/clickhouse-rag/`
+```bash
+SKILL_DIR=~/.hermes/skills/research/clickhouse-rag
+# opencode / Claude Code: SKILL_DIR=~/.config/opencode/skills/clickhouse-rag  (or .claude/skills/clickhouse-rag)
+mkdir -p "$SKILL_DIR"
+curl -sSL https://github.com/gorizond/mcp-server-ragdocs/archive/refs/heads/main.tar.gz \
+  | tar -xz --strip-components=1 -C "$SKILL_DIR"
+```
+
+(If git is available the same result: `git clone https://github.com/gorizond/mcp-server-ragdocs "$SKILL_DIR"`.)
 
 `SKILL.md` is the entry point; the kit files (`compose.yaml`, `initdb/`, `config.d/`, `users.d/`,
-`ingest.sql`, `ingest_html.sql`, `.env.example`) live next to it — follow the steps below in that
-directory.
+`ingest.sql`, `ingest_html.sql`, `.env.example`) live next to it — run the steps below in `$SKILL_DIR`.
 
 ## Step 2 — credentials
 

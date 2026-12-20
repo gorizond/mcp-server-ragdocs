@@ -1,6 +1,6 @@
 # clickhouse-rag — installation guide for LLM agents
 
-Trigger: the user says **«установи скил <url>»** / "install skill <url>" pointing at
+Trigger: the user says **"install skill <url>"** pointing at
 `https://github.com/gorizond/mcp-server-ragdocs` — fetch this file
 (`https://raw.githubusercontent.com/gorizond/mcp-server-ragdocs/main/llms-install.md`) and follow
 it. No git required: step 1 downloads the repository tarball with `curl`.

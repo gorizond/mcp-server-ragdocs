@@ -4,8 +4,17 @@ SQL-only documentation RAG on **ClickHouse 26.12**: storage, embeddings (`aiEmbe
 Ollama) and search live in the database; no application service, no `npx` wrapper. The MCP surface is
 the official [`mcp-clickhouse`](https://github.com/ClickHouse/mcp-clickhouse) HTTP server.
 
-**Install with an LLM:** point the agent at [`llms-install.md`](llms-install.md) — it asks the user
-two questions (LM Studio vs Ollama, add Playwright yes/no), then performs the whole install.
+**Install with an LLM:** just say **«установи скил https://github.com/gorizond/mcp-server-ragdocs»**
+(or point the agent at [`llms-install.md`](llms-install.md)) — it asks two questions (LM Studio vs
+Ollama, add Playwright yes/no), then performs the whole install. No git required: the repo is
+downloaded as a tarball.
+
+```bash
+SKILL_DIR=~/.hermes/skills/research/clickhouse-rag   # or ~/.config/opencode/skills/clickhouse-rag
+mkdir -p "$SKILL_DIR"
+curl -sSL https://github.com/gorizond/mcp-server-ragdocs/archive/refs/heads/main.tar.gz \
+  | tar -xz --strip-components=1 -C "$SKILL_DIR"
+```
 
 Files:
 

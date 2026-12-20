@@ -7,6 +7,12 @@
 
 An MCP server implementation that provides tools for retrieving and processing documentation through vector search, enabling AI assistants to augment their responses with relevant documentation context.
 
+> **[clickhouse-rag/](clickhouse-rag/) — SQL-only docs RAG on ClickHouse 26.12 (new).**
+> Storage, `aiEmbed` embeddings, search and the MCP endpoint (`mcp-clickhouse`) run inside
+> ClickHouse + Docker Compose — no application service and no `npx` wrapper. `SKILL.md` for agents,
+> `compose.yaml` + `initdb/01_schema.sql` + `ingest.sql` to deploy and index with SQL.
+> The TypeScript `mcp-server-ragdocs` documented below stays as-is for existing Qdrant setups.
+
 ## Upgrading from v1.0.0
 
 > ⚠️ **Important migration note for users upgrading from v1.0.0**

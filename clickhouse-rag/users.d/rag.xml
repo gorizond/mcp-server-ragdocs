@@ -1,0 +1,19 @@
+<clickhouse>
+  <!-- rag service user: password synced with /root/.env RAG_CH_PASSWORD (host-only file, chmod 600). -->
+  <users>
+    <rag>
+      <profile>default</profile>
+      <networks>
+        <ip>127.0.0.1</ip>
+        <ip>::1</ip>
+      </networks>
+      <password><![CDATA[CHANGE_ME_RAG_CH_PASSWORD]]></password>
+      <quota>default</quota>
+      <grants>
+        <query>GRANT ALL ON *.* WITH GRANT OPTION</query>
+        <query>GRANT AI FUNCTIONS ON *.*</query>
+        <query>GRANT NAMED COLLECTION ON rag_lmstudio</query>
+      </grants>
+    </rag>
+  </users>
+</clickhouse>

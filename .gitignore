@@ -1,41 +1,5 @@
-# Dependencies
-node_modules/
-.pnp/
-.pnp.js
-
-# Build output
-build/
-dist/
-*.tsbuildinfo
-
-# Environment variables
+# local state and secrets — never commit
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Logs
+data/
 logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Editor directories and files
-.idea/
-.vscode/
-*.swp
-*.swo
-.DS_Store
-
-# Test coverage
-coverage/
-
-# Local documentation files
-INTERNAL.TXT
-queue.txt
-MCPguide.txt
-
-# Content hash store for document deduplication
-content_hashes.json
+__pycache__/

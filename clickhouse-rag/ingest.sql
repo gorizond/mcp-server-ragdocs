@@ -1,4 +1,7 @@
--- SQL-only RAG ingest (ClickHouse 26.12+): url -> rag.docs via url() + extractHTMLOne/All + aiEmbed.
+-- SQL-only RAG ingest (ClickHouse 26.12+): url -> rag.docs via url() + extractHTMLOne/All + rag_embed().
+-- Prereq (created at install): SQL UDFs
+--   CREATE FUNCTION rag_embed AS (t) -> aiEmbed(t, '<embedding model>', map('credentials', 'rag_lmstudio'));
+--   CREATE FUNCTION rag_model AS () -> '<embedding model>';
 -- Run with: clickhouse client --param_url=<url> --param_sel=<css selector> --multiquery < ingest.sql
 -- {sel}: container selector whose block children are chunked: 'article', '[role=main]', 'main', 'body' ...
 INSERT INTO rag.queue (url, status) VALUES ({url:String}, 'pending');
@@ -10,8 +13,8 @@ SELECT
     chunk_no,
     chunk,
     lower(hex(MD5(chunk))) AS content_hash,
-    aiEmbed(chunk, 'text-embedding-nomic-embed-text-v1.5', map('credentials', 'rag_lmstudio')) AS embedding,
-    'text-embedding-nomic-embed-text-v1.5' AS model,
+    rag_embed(chunk) AS embedding,
+    rag_model() AS model,
     768 AS dim
 FROM
 (

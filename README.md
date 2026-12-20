@@ -11,6 +11,7 @@ An MCP server implementation that provides tools for retrieving and processing d
 > Storage, `aiEmbed` embeddings, search and the MCP endpoint (`mcp-clickhouse`) run inside
 > ClickHouse + Docker Compose — no application service and no `npx` wrapper. `SKILL.md` for agents,
 > `compose.yaml` + `initdb/01_schema.sql` + `ingest.sql` to deploy and index with SQL.
+> LLM-driven install: [clickhouse-rag/llms-install.md](clickhouse-rag/llms-install.md) (asks LM Studio vs Ollama, optional Playwright).
 > The TypeScript `mcp-server-ragdocs` documented below stays as-is for existing Qdrant setups.
 
 ## Upgrading from v1.0.0

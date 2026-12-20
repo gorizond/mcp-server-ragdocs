@@ -1,3 +1,5 @@
+> **New: [`clickhouse-rag/llms-install.md`](clickhouse-rag/llms-install.md)** — LLM install guide for the SQL-only ClickHouse RAG skill (no npx, no app server). The original Qdrant-based server guide is below.
+
 # MCP Server One-Click Installation Guide
 Guidence for AI assistants to install this MCP themselves
 

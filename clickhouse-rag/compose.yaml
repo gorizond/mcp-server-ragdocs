@@ -69,7 +69,14 @@ services:
       retries: 5
       start_period: 15s
 
-# Optional (SPA pages): a Playwright browser image if url() returns empty HTML.
-#  playwright:
-#    image: mcr.microsoft.com/playwright:v1.59.1-noble
-#    ...
+  # Optional: Playwright MCP (browser) for JavaScript-rendered (SPA) docs pages.
+  # Enable with: docker compose --profile playwright up -d  → MCP http://127.0.0.1:8931/mcp
+  rag-playwright-mcp:
+    image: mcr.microsoft.com/playwright/mcp:latest
+    container_name: rag-playwright-mcp
+    profiles: ["playwright"]
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["node"]
+    command: ["/app/cli.js", "--headless", "--browser", "chromium", "--no-sandbox",
+              "--port", "8931", "--host", "127.0.0.1"]

@@ -1,0 +1,82 @@
+# RAG docs kit — ClickHouse 26.12 (aiEmbed) + mcp-clickhouse. No app code, no npx.
+# Portable: copy the rag-clickhouse folder to a repo and:
+#   1) set RAG_CH_PASSWORD in users.d/rag.xml and .env (RAG_CH_PASSWORD, RAG_CH_MCP_TOKEN)
+#   2) docker compose -f compose.example.yaml up -d
+#   3) connect MCP clients to http://127.0.0.1:18124/mcp with "Authorization: Bearer $RAG_CH_MCP_TOKEN"
+# network_mode: host — aiEmbed() calls LM Studio on 127.0.0.1:1234 (LM Studio binds loopback only).
+# All listeners are loopback. On a fresh ./data the initdb/*.sql runs automatically (image entrypoint).
+name: rag-docs
+
+services:
+  rag-clickhouse:
+    image: clickhouse/clickhouse-server:26.12.2.9
+    container_name: rag-clickhouse
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "--"
+      - "--listen_host=127.0.0.1"
+      - "--http_port=8124"
+      - "--tcp_port=9001"
+      - "--interserver_http_host=127.0.0.1"
+      - "--interserver_http_port=9010"
+    environment:
+      CLICKHOUSE_DB: rag
+      # default user stays passwordless but loopback-only; `rag` comes from users.d/rag.xml
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./data:/var/lib/clickhouse
+      - ./logs:/var/log/clickhouse-server
+      - ./users.d:/etc/clickhouse-server/users.d
+      - ./config.d/named_collections.xml:/etc/clickhouse-server/config.d/named_collections.xml:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "clickhouse", "client", "--host", "127.0.0.1", "--port", "9001", "--query", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  rag-clickhouse-mcp:
+    image: ghcr.io/clickhouse/mcp-clickhouse:0.10.0
+    container_name: rag-clickhouse-mcp
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      CLICKHOUSE_HOST: 127.0.0.1
+      CLICKHOUSE_PORT: "8124"
+      CLICKHOUSE_SECURE: "false"
+      CLICKHOUSE_USER: rag
+      CLICKHOUSE_PASSWORD: ${RAG_CH_PASSWORD:?RAG_CH_PASSWORD missing in .env}
+      CLICKHOUSE_DATABASE: rag
+      CLICKHOUSE_ALLOW_WRITE_ACCESS: "true"
+      CLICKHOUSE_ALLOW_DROP: "false"
+      CLICKHOUSE_MCP_SERVER_TRANSPORT: http
+      CLICKHOUSE_MCP_BIND_HOST: 127.0.0.1
+      CLICKHOUSE_MCP_BIND_PORT: "18124"
+      CLICKHOUSE_MCP_AUTH_TOKEN: ${RAG_CH_MCP_TOKEN:?RAG_CH_MCP_TOKEN missing in .env}
+    depends_on:
+      rag-clickhouse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:18124/health', timeout=3).read()\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # Optional: Playwright MCP (browser) for JavaScript-rendered (SPA) docs pages.
+  # Enable with: docker compose --profile playwright up -d  → MCP http://127.0.0.1:8931/mcp
+  rag-playwright-mcp:
+    image: mcr.microsoft.com/playwright/mcp:latest
+    container_name: rag-playwright-mcp
+    profiles: ["playwright"]
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["node"]
+    command: ["/app/cli.js", "--headless", "--browser", "chromium", "--no-sandbox",
+              "--port", "8931", "--host", "127.0.0.1"]

@@ -1,0 +1,11 @@
+<clickhouse>
+  <!-- Embedding endpoint for aiEmbed(): local LM Studio (OpenAI-compatible), reachable
+       because rag-clickhouse runs with network_mode: host (127.0.0.1:1234).
+       Embedding collections must not set `model` - aiEmbed takes it as a positional arg. -->
+  <named_collections>
+    <rag_lmstudio>
+      <provider>openai</provider>
+      <endpoint>http://127.0.0.1:1234/v1/embeddings</endpoint>
+    </rag_lmstudio>
+  </named_collections>
+</clickhouse>

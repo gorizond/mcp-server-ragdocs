@@ -92,3 +92,17 @@ For SPA pages render with Playwright, base64 the `outerHTML`, run `ingest_html.s
 * ClickHouse 26.12 image is shell-less (no `/bin/sh`, `wget`): healthcheck uses `clickhouse client`.
 * `network_mode: host` because `aiEmbed()` reaches LM Studio / Ollama on host loopback; all listeners
   bind `127.0.0.1`.
+
+## Reference deployment (upgrade log)
+
+Numbers from the maintainers' instance, for scale reference (optional):
+
+* 2026-12-17 — bulk sync: 4,952 URLs from a legacy Qdrant `documentation` collection (45,271 chunks),
+  Longhorn docs rewrite (`docs.longhorn.io` → `longhorn.io`), Playwright pass for 126 SPA pages
+  (+479 chunks), Camel K 2.12.x (+122 pages / 539 chunks), Longhorn 1.14.0 and renamed 1.12.1 pages.
+* 2026-12-20 — image 26.11.23.9 → 26.12.2.9 (`extractHTMLOne/All` enable SQL-only ingest).
+* 2026-12-28 — image 26.12.2.9 → 26.12.10.4; verified: healthcheck, `version()`, search via
+  `rag_embed`, MCP `run_query` / `list_tables`, smoke ingest of
+  `docs.python.org/3/library/ipaddress.html` (50 chunks, dim 768, removed afterwards).
+* Corpus at the time of writing: ~45.85k chunks / ~5.06k pages, dim 768;
+  `rag.queue`: indexed 5055, superseded 194, error ~88.

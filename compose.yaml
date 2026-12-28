@@ -9,7 +9,7 @@ name: rag-docs
 
 services:
   rag-clickhouse:
-    image: clickhouse/clickhouse-server:26.12.2.9
+    image: clickhouse/clickhouse-server:26.12.10.4
     container_name: rag-clickhouse
     restart: unless-stopped
     network_mode: host

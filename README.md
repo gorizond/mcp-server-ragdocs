@@ -22,7 +22,7 @@ Files:
 |---|---|
 | `llms-install.md` | LLM-driven installer: asks backend (LM Studio / Ollama) + Playwright, then deploys |
 | `SKILL.md` | Agent skill: schema, search SQL, SQL ingest, gotchas |
-| `compose.yaml` | `rag-clickhouse` 26.12.2.9 + `rag-clickhouse-mcp` 0.10.0 (+ `rag-playwright-mcp` under `--profile playwright`), host network, loopback |
+| `compose.yaml` | `rag-clickhouse` 26.12.10.4 + `rag-clickhouse-mcp` 0.10.0 (+ `rag-playwright-mcp` under `--profile playwright`), host network, loopback |
 | `initdb/01_schema.sql` | DDL (`rag.docs`, `rag.queue`) — run automatically by the image entrypoint on a fresh data dir |
 | `config.d/named_collections.xml` | named collection `rag_lmstudio` → embeddings endpoint (LM Studio or Ollama) |
 | `users.d/rag.xml` | ClickHouse user `rag` + grants (`ALL`, `AI FUNCTIONS`, `NAMED COLLECTION rag_lmstudio`) |

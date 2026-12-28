@@ -25,13 +25,13 @@ Ask two questions before touching anything:
 
 Then perform the steps below with `<ENDPOINT>` and `<MODEL>` substituted.
 
-## Step 1 — install the skill into the agent skills directory (no git needed)
+## Step 1 — get the kit (and, optionally, install the skill) — no git needed
 
-The repository **is** the skill. Download its tarball into the skills directory:
+The repository **is** the skill. Pick any directory: your agent's skills directory if it has one,
+otherwise something like `~/clickhouse-rag`:
 
 ```bash
-SKILL_DIR=~/.hermes/skills/research/clickhouse-rag
-# opencode / Claude Code: SKILL_DIR=~/.config/opencode/skills/clickhouse-rag  (or .claude/skills/clickhouse-rag)
+SKILL_DIR="${SKILL_DIR:-$HOME/clickhouse-rag}"
 mkdir -p "$SKILL_DIR"
 curl -sSL https://github.com/gorizond/mcp-server-ragdocs/archive/refs/heads/main.tar.gz \
   | tar -xz --strip-components=1 -C "$SKILL_DIR"
@@ -39,8 +39,18 @@ curl -sSL https://github.com/gorizond/mcp-server-ragdocs/archive/refs/heads/main
 
 (If git is available the same result: `git clone https://github.com/gorizond/mcp-server-ragdocs "$SKILL_DIR"`.)
 
+Where skills usually live (optional — the kit works from any folder):
+
+| Agent | Skills directory (example) |
+|---|---|
+| Claude Code | `.claude/skills/clickhouse-rag` (project) or `~/.claude/skills/clickhouse-rag` |
+| opencode | `~/.config/opencode/skills/clickhouse-rag` |
+| Hermes | `~/.hermes/skills/research/clickhouse-rag` |
+| OpenClaw, Cursor, other | any folder the agent can read — or paste `SKILL.md` into the agent's instructions |
+
 `SKILL.md` is the entry point; the kit files (`compose.yaml`, `initdb/`, `config.d/`, `users.d/`,
-`ingest.sql`, `ingest_html.sql`, `.env.example`) live next to it — run the steps below in `$SKILL_DIR`.
+`ingest.sql`, `ingest_html.sql`, `.env.example`) live next to it — run the steps below in
+`$SKILL_DIR`.
 
 ## Step 2 — credentials
 
@@ -111,6 +121,22 @@ Ollama make sure the model is pulled (`ollama pull nomic-embed-text`).
 ClickHouse MCP: `http://127.0.0.1:18124/mcp`, header `Authorization: Bearer <RAG_CH_MCP_TOKEN>`;
 tools: `list_databases`, `list_tables`, `run_query`.
 
+Anything that speaks **Streamable HTTP MCP with custom headers** works — Claude Code / Desktop,
+ChatGPT connector, Claude.ai connector, OpenClaw, Hermes, opencode, Cursor, Windsurf, or your own
+HTTP client. Register the URL exactly as above; most clients take either this JSON
+
+```json
+{"mcpServers": {"clickhouse-rag": {"type": "http", "url": "http://127.0.0.1:18124/mcp",
+  "headers": {"Authorization": "Bearer <RAG_CH_MCP_TOKEN>"}}}}
+```
+
+or the opencode style
+
+```json
+{"mcp": {"clickhouse-rag": {"type": "remote", "url": "http://127.0.0.1:18124/mcp",
+  "headers": {"Authorization": "Bearer <RAG_CH_MCP_TOKEN>"}}}}
+```
+
 Hermes (`~/.hermes/config.yaml`):
 
 ```yaml
@@ -122,14 +148,11 @@ mcp_servers:
     enabled: true
 ```
 
-opencode / Claude Code style JSON:
-
-```json
-{"mcp": {"clickhouse-rag": {"type": "remote", "url": "http://127.0.0.1:18124/mcp",
-  "headers": {"Authorization": "Bearer <RAG_CH_MCP_TOKEN>"}}}}
-```
-
-If Playwright was enabled, register `playwright` → `http://127.0.0.1:8931/mcp`.
+* **Web connectors** (ChatGPT, Claude.ai) cannot reach `127.0.0.1` — publish the endpoint over
+  HTTPS through your reverse proxy (same path, same `Authorization` header) and add that URL.
+* **stdio-only clients** need a bridge such as `npx mcp-remote http://127.0.0.1:18124/mcp
+  --header "Authorization: Bearer <RAG_CH_MCP_TOKEN>"`; the server itself does not change.
+* If Playwright was enabled, register `playwright` → `http://127.0.0.1:8931/mcp`.
 
 ## Step 8 — first docs page
 

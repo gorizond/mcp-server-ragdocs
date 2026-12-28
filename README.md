@@ -4,17 +4,27 @@ SQL-only documentation RAG on **ClickHouse 26.12**: storage, embeddings (`aiEmbe
 Ollama) and search live in the database; no application service, no `npx` wrapper. The MCP surface is
 the official [`mcp-clickhouse`](https://github.com/ClickHouse/mcp-clickhouse) HTTP server.
 
+**Works with any LLM agent or MCP client** — Claude, ChatGPT (MCP connector), OpenClaw, Hermes,
+opencode, Cursor, or a plain `clickhouse client` shell. No framework and no agent-specific code:
+the kit is a `SKILL.md` plus SQL and Docker Compose.
+
 **Install with an LLM:** tell the agent **"install skill https://github.com/gorizond/mcp-server-ragdocs"**
 (or point it at [`llms-install.md`](llms-install.md)) — it asks two questions (LM Studio vs
 Ollama, add Playwright yes/no), then performs the whole install. No git required: the repo is
 downloaded as a tarball.
 
 ```bash
-SKILL_DIR=~/.hermes/skills/research/clickhouse-rag   # or ~/.config/opencode/skills/clickhouse-rag
-mkdir -p "$SKILL_DIR"
+# any folder works — e.g. your agent's skills directory, or just ~/clickhouse-rag
+RAG_DIR=~/clickhouse-rag
+mkdir -p "$RAG_DIR"
 curl -sSL https://github.com/gorizond/mcp-server-ragdocs/archive/refs/heads/main.tar.gz \
-  | tar -xz --strip-components=1 -C "$SKILL_DIR"
+  | tar -xz --strip-components=1 -C "$RAG_DIR"
 ```
+
+`SKILL.md` is a portable agent skill: copy the folder into your agent's skills directory if it has
+one (Claude Code `.claude/skills/clickhouse-rag`, opencode `~/.config/opencode/skills/clickhouse-rag`,
+Hermes `~/.hermes/skills/research/clickhouse-rag`, …) — or keep it anywhere and let the agent read
+`SKILL.md` by path. The kit files (`compose.yaml`, `initdb/`, `ingest.sql`, …) sit next to it.
 
 Files:
 
@@ -54,9 +64,27 @@ CREATE OR REPLACE FUNCTION rag_embed AS (t) -> aiEmbed(t, '<MODEL>', map('creden
 CREATE OR REPLACE FUNCTION rag_model AS () -> '<MODEL>';
 ```
 
-Connect an MCP client to `http://127.0.0.1:18124/mcp` with header
+Connect any MCP client to `http://127.0.0.1:18124/mcp` with header
 `Authorization: Bearer $RAG_CH_MCP_TOKEN` — tools: `list_databases`, `list_tables`, `run_query`.
 With Playwright enabled: `http://127.0.0.1:8931/mcp`.
+
+A generic Streamable-HTTP MCP entry looks like this (field names vary by client):
+
+```json
+{
+  "mcpServers": {
+    "clickhouse-rag": {
+      "type": "http",
+      "url": "http://127.0.0.1:18124/mcp",
+      "headers": { "Authorization": "Bearer <RAG_CH_MCP_TOKEN>" }
+    }
+  }
+}
+```
+
+Desktop and CLI clients (Claude Code / Desktop, opencode, Cursor, Hermes, OpenClaw, …) reach the
+local URL directly; web connectors (ChatGPT, Claude.ai) need a public HTTPS URL — put the same
+endpoint behind your reverse proxy with TLS and the same `Authorization` header.
 
 ## Search
 
